@@ -12,6 +12,20 @@ export const errorMiddleware: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  if (isEntityTooLarge(err)) {
+    res.status(413).json({ message: "Request body is too large" });
+    return;
+  }
+
   console.error(err);
   res.status(500).json({ message: "Internal server error" });
 };
+
+function isEntityTooLarge(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "type" in err &&
+    err.type === "entity.too.large"
+  );
+}

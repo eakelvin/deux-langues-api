@@ -39,6 +39,9 @@ export const reviewService = {
     const [mistake] = await db.select().from(mistakes).where(eq(mistakes.id, id));
     if (!mistake) throw new HttpError(404, "Mistake not found");
 
+    const today = localDate(env.timeZone);
+    if (mistake.dueOn > today) throw new HttpError(400, "This mistake is not due yet");
+
     const previous = await db
       .select({ result: reviewAttempts.result })
       .from(reviewAttempts)
@@ -46,7 +49,7 @@ export const reviewService = {
       .orderBy(desc(reviewAttempts.createdAt));
 
     const streak = result === "correct" ? correctInARow(previous) + 1 : 0;
-    const dueOn = nextDueDate(localDate(env.timeZone), result, streak);
+    const dueOn = nextDueDate(today, result, streak);
 
     const [attempt] = await db
       .insert(reviewAttempts)

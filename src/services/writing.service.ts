@@ -31,6 +31,8 @@ export const writingService = {
 
   async submit(id: string, text: string) {
     const exercise = await findWritten(id);
+    if (exercise.response !== null) return exercise;
+
     const savedAt = new Date();
     await db
       .update(exercises)

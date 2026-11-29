@@ -6,8 +6,8 @@ import { HttpError } from "../utils/http-error.js";
 export const learningModel = "gpt-6.2-sol";
 
 export class AiParseError extends Error {
-  constructor() {
-    super("The model reply could not be read");
+  constructor(cause?: unknown) {
+    super("The model reply could not be read", cause === undefined ? undefined : { cause });
   }
 }
 
@@ -42,11 +42,11 @@ export async function requestJson<T>(options: {
   let body: unknown;
   try {
     body = JSON.parse(response.output_text);
-  } catch {
-    throw new AiParseError();
+  } catch (error) {
+    throw new AiParseError(error);
   }
 
   const parsed = options.schema.safeParse(body);
-  if (!parsed.success) throw new AiParseError();
+  if (!parsed.success) throw new AiParseError(parsed.error);
   return parsed.data;
 }

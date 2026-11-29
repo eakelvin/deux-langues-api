@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, date, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { CorrectionReply } from "../types/writing.js";
 import { errorCategories } from "../constants/categories.js";
 
@@ -38,7 +38,7 @@ export const mistakes = pgTable("mistakes", {
   wordCount: integer("word_count").notNull(),
   dueOn: date("due_on").notNull().default(sql`current_date`),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [index("mistakes_due_on_idx").on(table.dueOn)]);
 
 export const reviewAttempts = pgTable("review_attempts", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -64,4 +64,4 @@ export const conversationTurns = pgTable("conversation_turns", {
   role: turnRole("role").notNull(),
   content: text("content").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [index("conversation_turns_session_id_idx").on(table.sessionId)]);

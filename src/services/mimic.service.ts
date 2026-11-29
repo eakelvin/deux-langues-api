@@ -38,7 +38,9 @@ export const mimicService = {
   },
 
   async record(id: string, transcript: string) {
-    await this.get(id);
+    const exercise = await this.get(id);
+    if (exercise.response !== null) return exercise;
+
     const transcription = await transcriber.transcribe({
       provider: "browser",
       transcript,
@@ -58,7 +60,11 @@ export const mimicService = {
         mistakes: compared.mistakes,
       });
     } catch (error) {
-      if (!(error instanceof AiParseError)) throw error;
+      if (error instanceof AiParseError) {
+        console.error(error);
+        throw new HttpError(502, "The comparison could not be read. Your transcript was saved.");
+      }
+      throw error;
     }
     return updated;
   },

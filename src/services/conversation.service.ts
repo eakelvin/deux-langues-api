@@ -66,7 +66,11 @@ export const conversationService = {
           mistakes: checked.mistakes,
         });
       } catch (error) {
-        if (!(error instanceof AiParseError)) throw error;
+        if (error instanceof AiParseError) {
+          console.error(error);
+          throw new HttpError(502, "The mistakes could not be read. Your turn was saved.");
+        }
+        throw error;
       }
     }
     return turn;
