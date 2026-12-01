@@ -35,6 +35,7 @@ if (!parsed.success) {
 export const env = {
   port: parsed.data.PORT,
   nodeEnv: parsed.data.NODE_ENV,
+  isProduction: parsed.data.NODE_ENV === "production",
   databaseUrl: parsed.data.DATABASE_URL,
   openAiKey: parsed.data.OPENAI_API_KEY,
   timeZone: parsed.data.TIME_ZONE,

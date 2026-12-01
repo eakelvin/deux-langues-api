@@ -1,7 +1,9 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 
+import { requireCsrfOrigin } from "./middleware/csrf.middleware.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
 import { isLocalOrigin, requireLocalOrigin } from "./middleware/local-origin.middleware.js";
 import { notFoundMiddleware } from "./middleware/not-found.middleware.js";
@@ -20,11 +22,14 @@ export function createApp() {
         }
         callback(null, false);
       },
+      credentials: true,
     }),
   );
   app.use(requireLocalOrigin);
+  app.use(requireCsrfOrigin);
   app.use(express.json());
-  
+  app.use(cookieParser());
+
   app.use(router);
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);

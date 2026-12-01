@@ -8,6 +8,13 @@
       "when": 1796069104669,
       "tag": "0000_faulty_lady_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796159195964,
+      "tag": "0001_bizarre_venom",
+      "breakpoints": true
     }
   ]
 }
