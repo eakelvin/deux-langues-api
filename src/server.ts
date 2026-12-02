@@ -1,11 +1,13 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { verifyDatabaseConnection } from "./db/index.js";
+import { startExpiredAuthCleanup } from "./jobs/expired-auth-cleanup.js";
 
 const app = createApp();
 
 verifyDatabaseConnection()
   .then(() => {
+    startExpiredAuthCleanup();
     app.listen(env.port, () => {
       console.log(`Listening on http://localhost:${env.port}`);
     });

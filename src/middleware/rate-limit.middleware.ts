@@ -42,3 +42,17 @@ export const loginRateLimit = createRateLimit({
   maxRequests: 10,
   message: "Too many login attempts. Try again later.",
 });
+
+/** Limits password-reset email spam / token flooding from one IP. */
+export const forgotPasswordRateLimit = createRateLimit({
+  windowMs: 15 * 60_000,
+  maxRequests: 5,
+  message: "Too many password reset attempts. Try again later.",
+});
+
+/** Limits verification-email spam from one IP. */
+export const resendVerificationRateLimit = createRateLimit({
+  windowMs: 15 * 60_000,
+  maxRequests: 5,
+  message: "Too many verification email attempts. Try again later.",
+});

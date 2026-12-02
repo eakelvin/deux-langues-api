@@ -15,6 +15,27 @@
       "when": 1796159195964,
       "tag": "0001_bizarre_venom",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796226071137,
+      "tag": "0002_purple_rogue",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796226332619,
+      "tag": "0003_yellow_talkback",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796226548521,
+      "tag": "0004_nifty_risque",
+      "breakpoints": true
     }
   ]
 }
