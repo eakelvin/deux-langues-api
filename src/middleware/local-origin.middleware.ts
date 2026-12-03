@@ -1,16 +1,15 @@
 import type { RequestHandler } from "express";
+import { env } from "../config/env.js";
 import { HttpError } from "../utils/http-error.js";
 
-const localOrigin = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
-
-/** True for missing Origin (e.g. same-origin navigations, curl) or an allowed local frontend. */
+/** True for missing Origin (e.g. curl) or an allowlisted frontend. */
 export function isLocalOrigin(origin: string | undefined): boolean {
   return origin === undefined || isAllowedFrontendOrigin(origin);
 }
 
-/** Strict allowlist check — Origin must be present and local. */
+/** Strict allowlist check used by CSRF and CORS credentialed browsers. */
 export function isAllowedFrontendOrigin(origin: string): boolean {
-  return localOrigin.test(origin);
+  return env.allowedOrigins.has(origin);
 }
 
 export const requireLocalOrigin: RequestHandler = (req, _res, next) => {

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { env } from "../config/env.js";
 import { db } from "../db/index.js";
 import { dailyProgress } from "../db/schema.js";
@@ -11,25 +12,26 @@ function flagUpdate(flow: Flow) {
 }
 
 export const streakService = {
-  async mark(flow: Flow) {
+  async mark(userId: string, flow: Flow) {
     const date = localDate(env.timeZone);
     await db
       .insert(dailyProgress)
       .values({
+        userId,
         date,
         written: flow === "written",
         mimic: flow === "mimic",
         conversation: flow === "conversation",
       })
       .onConflictDoUpdate({
-        target: dailyProgress.date,
+        target: [dailyProgress.userId, dailyProgress.date],
         set: flagUpdate(flow),
       });
   },
 
-  async get() {
+  async get(userId: string) {
     const date = localDate(env.timeZone);
-    const rows = await db.select().from(dailyProgress);
+    const rows = await db.select().from(dailyProgress).where(eq(dailyProgress.userId, userId));
     const today = rows.find((row) => row.date === date);
     const flows = {
       written: today?.written ?? false,

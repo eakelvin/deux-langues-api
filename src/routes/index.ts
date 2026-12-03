@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../middleware/auth.middleware.js";
 import { aiRateLimit } from "../middleware/rate-limit.middleware.js";
 import { authRouter } from "./auth.routes.js";
 import { userRouter } from "./user.routes.js";
@@ -14,10 +15,10 @@ export const router = Router();
 
 router.use("/auth", authRouter);
 router.use("/users", userRouter);
-router.use("/writing", aiRateLimit, writingRouter);
-router.use("/streak", streakRouter);
-router.use("/notes", notesRouter);
-router.use("/reviews", reviewRouter);
-router.use("/progress", progressRouter);
-router.use("/mimic", aiRateLimit, mimicRouter);
-router.use("/conversations", aiRateLimit, conversationRouter);
+router.use("/writing", requireAuth, aiRateLimit, writingRouter);
+router.use("/streak", requireAuth, streakRouter);
+router.use("/notes", requireAuth, notesRouter);
+router.use("/reviews", requireAuth, reviewRouter);
+router.use("/progress", requireAuth, progressRouter);
+router.use("/mimic", requireAuth, aiRateLimit, mimicRouter);
+router.use("/conversations", requireAuth, aiRateLimit, conversationRouter);

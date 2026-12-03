@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { env } from "../config/env.js";
 import { db } from "../db/index.js";
 import { mistakes } from "../db/schema.js";
@@ -22,6 +22,7 @@ function repeatKey(category: string, phrase: string): string {
 
 export const notesService = {
   async record(input: {
+    userId: string;
     flow: Flow;
     sourceId: string;
     responseText: string;
@@ -32,6 +33,7 @@ export const notesService = {
     const dueOn = localDate(env.timeZone);
     await db.insert(mistakes).values(
       input.mistakes.map((mistake) => ({
+        userId: input.userId,
         flow: input.flow,
         category: mistake.category,
         phrase: mistake.phrase,
@@ -45,8 +47,12 @@ export const notesService = {
     );
   },
 
-  async list(filter: { flow?: Flow; category?: ErrorCategory }) {
-    const rows = await db.select().from(mistakes).orderBy(desc(mistakes.createdAt));
+  async list(userId: string, filter: { flow?: Flow; category?: ErrorCategory }) {
+    const rows = await db
+      .select()
+      .from(mistakes)
+      .where(eq(mistakes.userId, userId))
+      .orderBy(desc(mistakes.createdAt));
     const counts = new Map<string, number>();
     for (const row of rows) {
       const key = repeatKey(row.category, row.phrase);

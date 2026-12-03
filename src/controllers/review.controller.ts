@@ -3,6 +3,7 @@ import { z } from "zod";
 import { reviewService } from "../services/review.service.js";
 import { reviewResults } from "../types/review.js";
 import { HttpError } from "../utils/http-error.js";
+import { requestUser } from "../utils/request-user.js";
 
 const answerSchema = z.object({
   result: z.enum(reviewResults),
@@ -16,8 +17,8 @@ function mistakeId(value: string | string[] | undefined): string {
   return parsed.data;
 }
 
-export const dueReviews: RequestHandler = async (_req, res) => {
-  const due = await reviewService.due();
+export const dueReviews: RequestHandler = async (req, res) => {
+  const due = await reviewService.due(requestUser(req).id);
   res.json(due);
 };
 
@@ -27,6 +28,7 @@ export const answerReview: RequestHandler = async (req, res) => {
     throw new HttpError(400, 'Send JSON like { "result": "correct", "answer": "..." }.');
   }
   const review = await reviewService.answer(
+    requestUser(req).id,
     mistakeId(req.params.id),
     parsed.data.result,
     parsed.data.answer,

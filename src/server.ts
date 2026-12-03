@@ -1,7 +1,7 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { verifyDatabaseConnection } from "./db/index.js";
-import { startExpiredAuthCleanup } from "./jobs/expired-auth-cleanup.js";
+import { startExpiredAuthCleanup } from "./utils/expired-auth-cleanup.js";
 
 const app = createApp();
 

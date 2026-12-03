@@ -1,4 +1,4 @@
-import { desc, eq, lte } from "drizzle-orm";
+import { and, desc, eq, lte } from "drizzle-orm";
 import { env } from "../config/env.js";
 import { db } from "../db/index.js";
 import { mistakes, reviewAttempts } from "../db/schema.js";
@@ -17,7 +17,7 @@ function correctInARow(results: { result: ReviewResult }[]): number {
 }
 
 export const reviewService = {
-  async due() {
+  async due(userId: string) {
     const today = localDate(env.timeZone);
     const rows = await db
       .select({
@@ -29,14 +29,17 @@ export const reviewService = {
         dueOn: mistakes.dueOn,
       })
       .from(mistakes)
-      .where(lte(mistakes.dueOn, today))
+      .where(and(eq(mistakes.userId, userId), lte(mistakes.dueOn, today)))
       .orderBy(mistakes.dueOn);
 
     return { date: today, items: rows };
   },
 
-  async answer(id: string, result: ReviewResult, answer: string) {
-    const [mistake] = await db.select().from(mistakes).where(eq(mistakes.id, id));
+  async answer(userId: string, id: string, result: ReviewResult, answer: string) {
+    const [mistake] = await db
+      .select()
+      .from(mistakes)
+      .where(and(eq(mistakes.id, id), eq(mistakes.userId, userId)));
     if (!mistake) throw new HttpError(404, "Mistake not found");
 
     const today = localDate(env.timeZone);

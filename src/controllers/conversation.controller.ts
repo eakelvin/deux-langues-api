@@ -3,6 +3,7 @@ import { z } from "zod";
 import { conversationService } from "../services/conversation.service.js";
 import { turnRoles } from "../types/conversation.js";
 import { HttpError } from "../utils/http-error.js";
+import { requestUser } from "../utils/request-user.js";
 
 const turnSchema = z.object({
   role: z.enum(turnRoles),
@@ -16,13 +17,13 @@ function sessionId(value: string | string[] | undefined): string {
   return parsed.data;
 }
 
-export const createConversation: RequestHandler = async (_req, res) => {
-  const session = await conversationService.create();
+export const createConversation: RequestHandler = async (req, res) => {
+  const session = await conversationService.create(requestUser(req).id);
   res.status(201).json(session);
 };
 
 export const getConversation: RequestHandler = async (req, res) => {
-  const session = await conversationService.get(sessionId(req.params.id));
+  const session = await conversationService.get(requestUser(req).id, sessionId(req.params.id));
   res.json(session);
 };
 
@@ -32,6 +33,7 @@ export const addTurn: RequestHandler = async (req, res) => {
     throw new HttpError(400, 'Send JSON like { "role": "user", "content": "..." }.');
   }
   const turn = await conversationService.addTurn(
+    requestUser(req).id,
     sessionId(req.params.id),
     parsed.data.role,
     parsed.data.content,

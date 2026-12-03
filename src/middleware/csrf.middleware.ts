@@ -20,8 +20,8 @@ function originFromReferer(referer: string | undefined): string | undefined {
  * cannot set a forged Origin to a value we allow. Mutating requests must therefore
  * present an allowed Origin (Referer used as a fallback).
  *
- * Fits this deployment: SPA on localhost:* → API on localhost:* with credentials.
- * SameSite=Lax on the session cookie is additional defense in depth.
+ * Fits this deployment: allowlisted SPA origins (localhost + Vercel) with credentials.
+ * Cookie SameSite (Lax locally / None+Secure in production) is additional defense in depth.
  */
 export const requireCsrfOrigin: RequestHandler = (req, _res, next) => {
   if (!unsafeMethod.test(req.method)) {

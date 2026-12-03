@@ -1,6 +1,14 @@
+import { eq } from "drizzle-orm";
 import { env } from "../../config/env.js";
 import { db } from "../../db/index.js";
-import { conversationTurns, dailyProgress, exercises, mistakes, reviewAttempts } from "../../db/schema.js";
+import {
+  conversationSessions,
+  conversationTurns,
+  dailyProgress,
+  exercises,
+  mistakes,
+  reviewAttempts,
+} from "../../db/schema.js";
 import { progressReport } from "./stats.js";
 import { wordCount } from "../notes.service.js";
 import { localDate } from "../../utils/streak.js";
@@ -14,15 +22,34 @@ function dated(timeZone: string, value: Date): string {
 }
 
 export const progressService = {
-  async get() {
+  async get(userId: string) {
     const timeZone = env.timeZone;
     const today = localDate(timeZone);
     const [progressRows, mistakeRows, attemptRows, exerciseRows, turnRows] = await Promise.all([
-      db.select().from(dailyProgress),
-      db.select().from(mistakes),
-      db.select().from(reviewAttempts),
-      db.select().from(exercises),
-      db.select().from(conversationTurns),
+      db.select().from(dailyProgress).where(eq(dailyProgress.userId, userId)),
+      db.select().from(mistakes).where(eq(mistakes.userId, userId)),
+      db
+        .select({
+          mistakeId: reviewAttempts.mistakeId,
+          result: reviewAttempts.result,
+          createdAt: reviewAttempts.createdAt,
+        })
+        .from(reviewAttempts)
+        .innerJoin(mistakes, eq(reviewAttempts.mistakeId, mistakes.id))
+        .where(eq(mistakes.userId, userId)),
+      db.select().from(exercises).where(eq(exercises.userId, userId)),
+      db
+        .select({
+          role: conversationTurns.role,
+          content: conversationTurns.content,
+          createdAt: conversationTurns.createdAt,
+        })
+        .from(conversationTurns)
+        .innerJoin(
+          conversationSessions,
+          eq(conversationTurns.sessionId, conversationSessions.id),
+        )
+        .where(eq(conversationSessions.userId, userId)),
     ]);
 
     return progressReport({

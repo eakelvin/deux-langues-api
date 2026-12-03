@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { createConversationSecret } from "../ai/conversation.js";
 import { requestConversationMistakes } from "../ai/mistakes.js";
 import { AiParseError } from "../ai/request.js";
@@ -9,19 +9,19 @@ import { notesService } from "./notes.service.js";
 import { streakService } from "./streak.service.js";
 import { HttpError } from "../utils/http-error.js";
 
-async function findSession(id: string) {
+async function findSession(userId: string, id: string) {
   const [session] = await db
     .select()
     .from(conversationSessions)
-    .where(eq(conversationSessions.id, id));
+    .where(and(eq(conversationSessions.id, id), eq(conversationSessions.userId, userId)));
   if (!session) throw new HttpError(404, "Conversation not found");
   return session;
 }
 
 export const conversationService = {
-  async create() {
+  async create(userId: string) {
     const secret = await createConversationSecret();
-    const [session] = await db.insert(conversationSessions).values({}).returning();
+    const [session] = await db.insert(conversationSessions).values({ userId }).returning();
     const turnDetection = secret.session.audio?.input?.turn_detection;
 
     return {
@@ -35,8 +35,8 @@ export const conversationService = {
     };
   },
 
-  async get(id: string) {
-    const session = await findSession(id);
+  async get(userId: string, id: string) {
+    const session = await findSession(userId, id);
     const turns = await db
       .select()
       .from(conversationTurns)
@@ -45,8 +45,8 @@ export const conversationService = {
     return { ...session, turns };
   },
 
-  async addTurn(id: string, role: TurnRole, content: string) {
-    await findSession(id);
+  async addTurn(userId: string, id: string, role: TurnRole, content: string) {
+    await findSession(userId, id);
     const [turn] = await db
       .insert(conversationTurns)
       .values({ sessionId: id, role, content })
@@ -56,10 +56,11 @@ export const conversationService = {
       .set({ updatedAt: new Date() })
       .where(eq(conversationSessions.id, id));
     if (role === "user") {
-      await streakService.mark("conversation");
+      await streakService.mark(userId, "conversation");
       try {
         const checked = await requestConversationMistakes(content);
         await notesService.record({
+          userId,
           flow: "conversation",
           sourceId: turn.id,
           responseText: content,

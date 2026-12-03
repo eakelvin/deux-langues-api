@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { AiParseError } from "../ai/request.js";
 import { requestCorrection, requestTopic } from "../ai/writing.js";
 import { db } from "../db/index.js";
@@ -7,30 +7,33 @@ import { notesService } from "./notes.service.js";
 import { streakService } from "./streak.service.js";
 import { HttpError } from "../utils/http-error.js";
 
-async function findWritten(id: string) {
-  const [exercise] = await db.select().from(exercises).where(eq(exercises.id, id));
-  if (!exercise || exercise.flow !== "written") {
+async function findWritten(userId: string, id: string) {
+  const [exercise] = await db
+    .select()
+    .from(exercises)
+    .where(and(eq(exercises.id, id), eq(exercises.userId, userId), eq(exercises.flow, "written")));
+  if (!exercise) {
     throw new HttpError(404, "Exercise not found");
   }
   return exercise;
 }
 
 export const writingService = {
-  async create() {
+  async create(userId: string) {
     const { topic } = await requestTopic();
     const [exercise] = await db
       .insert(exercises)
-      .values({ flow: "written", prompt: topic })
+      .values({ userId, flow: "written", prompt: topic })
       .returning();
     return exercise;
   },
 
-  get(id: string) {
-    return findWritten(id);
+  get(userId: string, id: string) {
+    return findWritten(userId, id);
   },
 
-  async submit(id: string, text: string) {
-    const exercise = await findWritten(id);
+  async submit(userId: string, id: string, text: string) {
+    const exercise = await findWritten(userId, id);
     if (exercise.response !== null) return exercise;
 
     const savedAt = new Date();
@@ -48,12 +51,13 @@ export const writingService = {
         .where(eq(exercises.id, id))
         .returning();
       await notesService.record({
+        userId,
         flow: "written",
         sourceId: id,
         responseText: text,
         mistakes: checked.mistakes,
       });
-      await streakService.mark("written");
+      await streakService.mark(userId, "written");
       return updated;
     } catch (error) {
       if (error instanceof AiParseError) {

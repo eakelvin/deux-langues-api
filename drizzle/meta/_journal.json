@@ -36,6 +36,13 @@
       "when": 1796226548521,
       "tag": "0004_nifty_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796256127126,
+      "tag": "0005_low_celestials",
+      "breakpoints": true
     }
   ]
 }

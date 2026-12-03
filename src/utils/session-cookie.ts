@@ -22,15 +22,15 @@ export function shouldRenewSession(expiresAt: Date, now = Date.now()): boolean {
 /**
  * Shared attributes for set + clear. Must stay identical or browsers keep the cookie.
  * - httpOnly: not readable from JavaScript (mitigates XSS token theft)
- * - secure: HTTPS-only in production
- * - sameSite=lax: sent on top-level GETs; blocked on most cross-site POSTs
+ * - production: Secure + SameSite=None so https://deux-langues.vercel.app can use the API cookie cross-site
+ * - development: SameSite=Lax on localhost HTTP
  * - path=/: available to all API routes; no `domain` ⇒ host-only
  */
 function sessionCookieBaseOptions(): CookieOptions {
   return {
     httpOnly: true,
     secure: env.isProduction,
-    sameSite: "lax",
+    sameSite: env.isProduction ? "none" : "lax",
     path: "/",
   };
 }
